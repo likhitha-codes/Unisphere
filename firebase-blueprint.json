@@ -1,0 +1,41 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and settings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "shortlistedColleges": { 
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Shortlist": {
+      "title": "Shortlist",
+      "description": "A college shortlisted by a user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "collegeId": { "type": "string" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "collegeId", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/users/{userId}/shortlist/{collegeId}": {
+      "schema": "Shortlist",
+      "description": "User-specific shortlisted colleges"
+    }
+  }
+}
