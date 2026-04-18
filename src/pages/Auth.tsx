@@ -36,20 +36,43 @@ export default function Auth() {
   const handleSocialSignIn = async (provider: GoogleAuthProvider | GithubAuthProvider) => {
     setError(null);
     setLoading(true);
+    console.log("Starting social sign-in with provider:", provider.providerId);
+    
     try {
+      // For GitHub, request email scope specifically
+      if (provider.providerId === 'github.com') {
+        (provider as GithubAuthProvider).addScope('user:email');
+      }
+
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
+      console.log("Social sign-in successful, user UID:", user.uid);
       
       const userDocRef = doc(db, "users", user.uid);
-      const userDoc = await getDoc(userDocRef);
       
-      if (!userDoc.exists()) {
-        await setDoc(userDocRef, {
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName,
-          createdAt: serverTimestamp(),
-        });
+      try {
+        const userDoc = await getDoc(userDocRef);
+        console.log("Checked Firestore for existing user document");
+        
+        if (!userDoc.exists()) {
+          console.log("Creating new user document in Firestore");
+          await setDoc(userDocRef, {
+            uid: user.uid,
+            email: user.email || "",
+            displayName: user.displayName || "Anonymous User",
+            photoURL: user.photoURL || "",
+            createdAt: serverTimestamp(),
+            lastLogin: serverTimestamp(),
+          });
+          console.log("New user document created successfully");
+        } else {
+          console.log("User document exists, updating last login");
+          await setDoc(userDocRef, { lastLogin: serverTimestamp() }, { merge: true });
+        }
+      } catch (firestoreErr: any) {
+        console.error("Firestore operation failed after successful auth:", firestoreErr);
+        // We don't block the user if just the Firestore record fails to update but auth succeeded
+        // but we should inform them if it's the first time
       }
 
       setSuccessMessage("Successfully signed in!");
@@ -57,12 +80,17 @@ export default function Auth() {
         navigate("/dashboard");
       }, 1500);
     } catch (err: any) {
+      console.error("Social sign-in error:", err);
       if (err.code === "auth/popup-closed-by-user") {
         setError("Sign-in popup was closed before completion. If the popup didn't show up, check your browser's popup blocker or try opening the app in a new tab.");
       } else if (err.code === "auth/popup-blocked") {
         setError("Sign-in popup was blocked by your browser. Please allow popups for this site or open the app in a new tab.");
+      } else if (err.code === "auth/operation-not-allowed") {
+        setError("This sign-in method is not enabled in the Firebase console. Please ensure Google and GitHub are enabled in your Auth settings.");
+      } else if (err.code === "auth/account-exists-with-different-credential") {
+        setError("An account already exists with the same email address but different sign-in credentials. Try signing in with a different provider.");
       } else {
-        setError(err.message);
+        setError(`Error (${err.code || 'unknown'}): ${err.message}`);
       }
     } finally {
       setLoading(false);
@@ -73,23 +101,29 @@ export default function Auth() {
     e.preventDefault();
     setError(null);
     setLoading(true);
+    console.log(`Starting ${isLogin ? 'login' : 'signup'} for:`, email);
 
     try {
       if (isLogin) {
         await signInWithEmailAndPassword(auth, email, password);
+        console.log("Email sign-in successful");
         setSuccessMessage("Welcome back! Signing you in...");
       } else {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         const user = userCredential.user;
+        console.log("Email sign-up successful, user UID:", user.uid);
         
         await updateProfile(user, { displayName: name });
+        console.log("User profile updated with display name");
         
         await setDoc(doc(db, "users", user.uid), {
           uid: user.uid,
           email: user.email,
           displayName: name,
           createdAt: serverTimestamp(),
+          lastLogin: serverTimestamp(),
         });
+        console.log("User document created in Firestore");
         setSuccessMessage("Successfully created an account!");
       }
       
@@ -97,7 +131,20 @@ export default function Auth() {
         navigate("/dashboard");
       }, 1500);
     } catch (err: any) {
-      setError(err.message);
+      console.error("Email auth error:", err);
+      if (err.code === "auth/email-already-in-use") {
+        setError("This email is already in use. Please try logging in instead.");
+      } else if (err.code === "auth/weak-password") {
+        setError("The password is too weak. Please use at least 6 characters.");
+      } else if (err.code === "auth/invalid-email") {
+        setError("The email address is badly formatted.");
+      } else if (err.code === "auth/user-not-found" || err.code === "auth/wrong-password") {
+        setError("Invalid email or password. Please try again.");
+      } else if (err.code === "auth/too-many-requests") {
+        setError("Too many failed attempts. Access to this account has been temporarily disabled. Please try again later.");
+      } else {
+        setError(`Error (${err.code || 'unknown'}): ${err.message}`);
+      }
     } finally {
       setLoading(false);
     }

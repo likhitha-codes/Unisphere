@@ -1,6 +1,6 @@
 {
-  "name": "UniSphere: Interactive College Discovery",
-  "description": "A modern, neon-themed platform for students to explore, compare, and shortlist colleges with intelligent recommendations and immersive UI.",
+  "name": "UniSphere",
+  "description": "Find and compare your dream colleges with interactive data and insights.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

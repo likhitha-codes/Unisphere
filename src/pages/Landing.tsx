@@ -43,10 +43,9 @@ export default function Landing() {
               <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">Intelligence v2.0 Live</span>
             </div>
             
-            <h1 className="text-7xl md:text-9xl font-display font-black leading-[0.85] tracking-tighter">
-              BEYOND <br />
-              <span className="logo-gradient italic">RANKINGS.</span> <br />
-              <span className="text-white/50">DATA DRIVEN.</span>
+            <h1 className="text-7xl md:text-9xl font-display font-black leading-tight tracking-tighter uppercase italic">
+              Find Your <br />
+              <span className="logo-gradient">Dream College.</span>
             </h1>
             
             <p className="text-xl text-text-secondary max-w-xl font-medium leading-relaxed italic border-l-2 border-primary/30 pl-8">
@@ -58,14 +57,14 @@ export default function Landing() {
                 to="/dashboard" 
                 className="group relative px-10 py-5 bg-white text-black rounded-[2rem] font-black text-sm uppercase tracking-widest transition-all hover:scale-105 active:scale-95 flex items-center shadow-[0_20px_40px_rgba(255,255,255,0.1)]"
               >
-                Launch Intelligence
+                Explore Colleges
                 <ArrowRight className="ml-3 w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link 
                 to="/compare" 
                 className="px-10 py-5 glass border border-glass-border rounded-[2rem] font-black text-sm uppercase tracking-widest hover:bg-white/5 transition-colors text-white/70"
               >
-                Precision Matrix
+                Compare Camps
               </Link>
             </div>
           </motion.div>
@@ -109,7 +108,7 @@ export default function Landing() {
       <section className="py-40 px-4 bg-white/5">
          <div className="max-w-7xl mx-auto space-y-20">
             <div className="flex flex-col md:flex-row items-end justify-between gap-8 border-b border-white/5 pb-10 font-display">
-               <h2 className="text-6xl md:text-8xl font-black tracking-tighter uppercase italic">Regional <br /> Excellence</h2>
+               <h2 className="text-6xl md:text-8xl font-black tracking-tighter uppercase italic">Regional <br /> Favorites</h2>
                <p className="text-text-secondary max-w-sm font-medium leading-relaxed italic text-right">
                   "Deep-diving into Telangana's academic powerhouses and Gujarat's global multidisciplinary campuses."
                </p>
@@ -144,7 +143,7 @@ export default function Landing() {
       <section className="py-40 px-4">
         <div className="max-w-7xl mx-auto space-y-32">
           <div className="text-center space-y-6 max-w-3xl mx-auto">
-            <h2 className="text-6xl font-display font-black tracking-tighter uppercase italic">The Multi-Layer Path</h2>
+            <h2 className="text-6xl font-display font-black tracking-tighter uppercase italic">What We Offer</h2>
             <p className="text-text-secondary leading-relaxed font-medium italic">
                "We provide a comprehensive intelligence stack to ensure your final choice is resilient to market shifts."
             </p>

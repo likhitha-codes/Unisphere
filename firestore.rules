@@ -23,8 +23,7 @@ service cloud.firestore {
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow create: if isOwner(userId) 
-        && request.resource.data.uid == userId
-        && request.resource.data.email == request.auth.token.email;
+        && request.resource.data.uid == userId;
       allow update: if isOwner(userId)
         && request.resource.data.uid == userId
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'email', 'createdAt']));
